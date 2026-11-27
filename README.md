@@ -46,15 +46,19 @@ by role; the name is only used for dialogue attribution in the HTML.
 
 ## Install
 
-Nothing to install. Python 3 standard library only.
+Nothing to install but Python 3 — standard library only.
 
 ```bash
-export POLLINATIONS_API_KEY="sk_..."     # or ~/.config/pollinations/agent-key
+python3 scripts/comic.py "a cartographer who maps clouds" --panels 6
 ```
 
-Get a key at [enter.pollinations.ai/keys](https://enter.pollinations.ai/keys), or
-sign an agent in with the [`polli` CLI](https://www.npmjs.com/package/@pollinations/cli)
-so no key is handled at all.
+The first run prints a `https://enter.pollinations.ai/device?user_code=…` link.
+Open it, approve once, and the key is cached in
+`~/.config/pollinations/agent-key` for seven days. That is the same consent screen
+the `polli` CLI uses: the user's own budget and expiry, spent from their own
+balance. No key to create, paste, or commit.
+
+For CI, or if you already have a key, `POLLINATIONS_API_KEY` is used first.
 
 ## Commands
 
@@ -82,6 +86,7 @@ python3 scripts/comic.py "the last video shop" \
 | `--width` / `--height` | `1024` / `1024` | Panel size |
 | `--narrate` | off | Read each caption with `/audio` |
 | `--dry-run` | off | Print prompts, call nothing |
+| `--login` | off | Sign in again and cache a fresh key |
 | `--force` | off | Redraw panels that already exist |
 | `--only N` | — | Limit art generation to one panel |
 | `--seed` | `0` | `0` derives one from the premise |
@@ -110,9 +115,16 @@ is one image call.
 
 ## Auth
 
-The key is read from `POLLINATIONS_API_KEY` or `~/.config/pollinations/agent-key`.
-It is only ever sent as an `Authorization` header — never in a prompt, a URL, a
-log line, or the output HTML.
+Sign-in happens inside the script. It requests a device code from
+`enter.pollinations.ai`, prints one link, and polls until the user approves it in
+their browser — the same consent screen as the `polli` CLI, with the user's own
+budget and expiry, spent from their own balance. The key is cached in
+`~/.config/pollinations/agent-key` (mode `600`) and reused until it expires;
+`--login` forces a fresh authorization.
+
+`POLLINATIONS_API_KEY` is honoured first for CI. Either way the key is only ever
+sent as an `Authorization` header — never in a prompt, a URL, a log line, or the
+output HTML.
 
 ## Files
 

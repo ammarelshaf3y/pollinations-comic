@@ -40,10 +40,13 @@ Do not use it for one illustration — call `/image/{prompt}` directly.
 ## Quickstart
 
 ```bash
-export POLLINATIONS_API_KEY="sk_..."   # or ~/.config/pollinations/agent-key
-
 python3 scripts/comic.py "a cartographer who maps clouds" --panels 6
 ```
+
+The first run prints a `https://enter.pollinations.ai/device?user_code=…` link.
+The user opens it once and approves; the key that comes back is cached in
+`~/.config/pollinations/agent-key` and requests spend from their own balance.
+There is no key to create, paste, or check into anything.
 
 That writes:
 
@@ -82,6 +85,7 @@ python3 scripts/comic.py "the last video shop" \
 | `--width/--height` | `1024/1024` | Panel size |
 | `--narrate` | off | Also read each caption with `/audio` |
 | `--dry-run` | off | Print prompts, call nothing |
+| `--login` | off | Sign in again and cache a fresh key |
 | `--force` | off | Redraw panels that already exist |
 | `--only N` | — | Limit art generation to one panel |
 | `--seed` | `0` | Base seed; each panel uses `seed + n` |
@@ -130,15 +134,17 @@ art — the art is cached, so `--skip-script` re-lettering is free.
 
 ## Auth
 
-`POLLINATIONS_API_KEY`, or the key file written by the device flow
-(`~/.config/pollinations/agent-key`). The key never appears in a prompt, a URL,
-a log, or the output HTML.
+Sign-in is the first thing the script does, not a prerequisite you send the user
+away to satisfy. It calls `POST /api/device/code`, prints
+`verification_uri_complete`, and polls `/api/device/token` until the user approves
+in their browser — the same consent screen as the `polli` CLI, with the user's own
+budget and expiry, spendable from their own balance. The key is written to
+`~/.config/pollinations/agent-key` with mode `600` and reused until it expires
+(7 days by default). `--login` forces a fresh authorization.
 
-No key yet? Either ask the user to approve a device authorization at
-`https://enter.pollinations.ai/keys`, or use the
-[`polli` CLI](https://www.npmjs.com/package/@pollinations/cli) which signs an
-agent in without handling keys. See
-[the API reference](https://gen.pollinations.ai/docs/llm.txt).
+`POLLINATIONS_API_KEY` is still honoured first, for CI and for a user who already
+has a key. It is only ever sent as an `Authorization` header — never in a prompt,
+a URL, a log line, or the output HTML.
 
 ## Cost
 

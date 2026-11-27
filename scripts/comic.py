@@ -8,6 +8,11 @@ Python 3 standard library only. No install step.
 The pipeline is three steps: a text model writes a strict-JSON script, an image
 model draws each panel from a locked style bible, and this file letters the page
 in HTML so the words are always spelled correctly.
+
+The first run signs in through the Pollinations device authorization: the user
+opens one link in their browser and approves, and the resulting key is cached in
+~/.config/pollinations/agent-key. Nothing is created or pasted. Requests spend
+from that user's own Pollinations balance.
 """
 
 from __future__ import annotations
@@ -76,18 +81,106 @@ class ApiError(RuntimeError):
     pass
 
 
-def load_key() -> str:
+def load_key(login: bool = True) -> str:
+    """The user's own Pollinations key.
+
+    Order: an explicit POLLINATIONS_API_KEY, then a key cached by an earlier
+    sign-in, then the device authorization the user approves in their browser.
+    Nobody has to create or paste a key.
+    """
     key = os.environ.get("POLLINATIONS_API_KEY", "").strip()
     if key:
         return key
     if KEY_FILE.exists():
-        return KEY_FILE.read_text(encoding="utf-8").strip()
-    raise SystemExit(
-        "No Pollinations key.\n"
-        "  Set POLLINATIONS_API_KEY, or write one to "
-        f"{KEY_FILE}\n"
-        "  Create one at https://enter.pollinations.ai/keys"
+        cached = KEY_FILE.read_text(encoding="utf-8").strip()
+        if cached:
+            return cached
+    if not login:
+        raise SystemExit(
+            "Not signed in. Run without --dry-run to sign in, or set "
+            "POLLINATIONS_API_KEY."
+        )
+    return sign_in()
+
+
+def post_json(url: str, payload: dict, timeout: int = 30) -> dict:
+    """A small JSON POST for the sign-in endpoints."""
+    request = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode(),
+        headers={"User-Agent": USER_AGENT, "Content-Type": "application/json"},
     )
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            return json.loads(response.read())
+    except urllib.error.HTTPError as error:
+        body = error.read().decode("utf-8", "replace")
+        try:
+            return json.loads(body)
+        except ValueError:
+            return {"error": f"HTTP {error.code}: {body[:200]}"}
+
+
+def store_key(key: str) -> None:
+    KEY_FILE.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    descriptor = os.open(KEY_FILE, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(descriptor, "w") as handle:
+        handle.write(key)
+
+
+def whoami(key: str) -> str:
+    """The username behind the new key, for one line of confirmation."""
+    request = urllib.request.Request(
+        "https://enter.pollinations.ai/api/device/userinfo",
+        headers={"User-Agent": USER_AGENT, "Authorization": f"Bearer {key}"},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=20) as response:
+            body = json.loads(response.read())
+        return str(body.get("preferred_username") or "")
+    except Exception:
+        return ""
+
+
+def sign_in() -> str:
+    """Pollinations device authorization: approve once in a browser, no key."""
+    print("Signing in to Pollinations. Nothing to copy: approve once in a browser.")
+    code = post_json("https://enter.pollinations.ai/api/device/code", {})
+    if not code.get("device_code"):
+        raise ApiError(f"Could not start sign-in: {code.get('error', code)}")
+    link = code.get("verification_uri_complete") or code.get("verification_uri")
+    print(f"  open: {link}")
+    if code.get("user_code"):
+        print(f"  code: {code['user_code']}")
+    print("  waiting for approval...", flush=True)
+
+    interval = float(code.get("interval") or 5)
+    deadline = time.monotonic() + float(code.get("expires_in") or 900)
+    while time.monotonic() < deadline:
+        time.sleep(interval)
+        token = post_json(
+            "https://enter.pollinations.ai/api/device/token",
+            {"device_code": code["device_code"]},
+        )
+        error = token.get("error")
+        if error in ("authorization_pending", "slow_down"):
+            if error == "slow_down":
+                interval += 5
+            continue
+        if error:
+            raise ApiError(f"Sign-in failed: {error}")
+        key = token.get("access_token")
+        if key:
+            store_key(key)
+            name = whoami(key)
+            print(
+                "  signed in"
+                + (f" as {name}" if name else "")
+                + f"; key cached in {KEY_FILE}"
+            )
+            return key
+    raise ApiError("Sign-in timed out; run the command again to retry.")
+
 
 
 def request(url: str, key: str, payload: dict | None = None, timeout: int = 300) -> bytes:
@@ -109,8 +202,8 @@ def request(url: str, key: str, payload: dict | None = None, timeout: int = 300)
             body = error.read().decode("utf-8", "replace")
             if error.code == 401:
                 raise ApiError(
-                    "401 Unauthorized. The key is missing, expired, or not allowed "
-                    "to use this model. Check https://enter.pollinations.ai/keys"
+                    "401 Unauthorized. The key expired or may not use this model. "
+                    "Run the command with --login to sign in again."
                 ) from error
             if error.code in (429, 500, 502, 503, 504) and attempt < 4:
                 wait = error.headers.get("Retry-After")
@@ -509,7 +602,15 @@ def main() -> int:
     parser.add_argument("--seed", type=int, default=0, help="0 derives one from the slug")
     parser.add_argument("--narrate", action="store_true", help="read captions with /audio")
     parser.add_argument("--dry-run", action="store_true", help="print prompts, call nothing")
+    parser.add_argument(
+        "--login",
+        action="store_true",
+        help="sign in to Pollinations again and cache a fresh key",
+    )
     args = parser.parse_args()
+
+    if args.login:
+        sign_in()
 
     if args.source:
         script_path = Path(args.source)
