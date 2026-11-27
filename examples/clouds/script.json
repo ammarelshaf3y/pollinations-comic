@@ -1,0 +1,108 @@
+{
+  "title": "Cartography of Clouds",
+  "seed": 246903144,
+  "logline": "A cartographer charts shifting clouds until one lands exactly like his map—on paper.",
+  "style": "Ink-and-wash medium on textured paper, cool teal-gray palette with crisp black linework and soft watercolor gradients.",
+  "cast": [
+    {
+      "name": "Alden",
+      "look": "30s, lean, short dark brown hair, square face; wearing a teal coat, cream shirt, navy scarf, tan satchel, black gloves, brown boots."
+    },
+    {
+      "name": "Mira",
+      "look": "9, small, straight light brown hair to shoulders, round face; wearing a sky-blue hoodie, light gray leggings, white sneakers, orange rain jacket."
+    },
+    {
+      "name": "The Wind",
+      "look": "ageless, wiry, no visible hair, featureless face; wearing flowing translucent mist-cloaked colors of pale cyan, white, and silver, with dark-gray shadowed edges."
+    }
+  ],
+  "panels": [
+    {
+      "n": 1,
+      "art": "On a hilltop lookout, the cartographer stands by a tripod with a blank map sheet as clouds drift overhead; the child points at the sky.",
+      "cast": [
+        "Alden",
+        "Mira"
+      ],
+      "camera": "wide",
+      "caption": "The cartographer traces cloud shapes on a blank sheet above the hills.",
+      "dialogue": [
+        {
+          "who": "Mira",
+          "text": "They keep changing! How can you map something that moves?"
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "art": "Close view: the cartographer holds a compass and fine ink pen while the child watches; swirling clouds form a recognizable loop-like outline above them.",
+      "cast": [
+        "Alden",
+        "Mira"
+      ],
+      "camera": "medium",
+      "caption": "He sketches fast, trying to freeze the sky’s patterns in ink.",
+      "dialogue": [
+        {
+          "who": "Alden",
+          "text": "If I map their paths, the clouds will follow my lines."
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "art": "The hilltop becomes windy; the cartographer leans into gusts, holding the map down with stones as the child grabs his satchel strap; cloud trails twist toward the map.",
+      "cast": [
+        "Alden",
+        "Mira",
+        "The Wind"
+      ],
+      "camera": "wide",
+      "caption": "A gust whips the paper, and the clouds seem to aim for it.",
+      "dialogue": []
+    },
+    {
+      "n": 4,
+      "art": "Close on the map sheet: ink lines lift slightly as cloud wisps pour in like smoke, outlining the same shapes he drew; the child stares, mouth open.",
+      "cast": [
+        "Alden",
+        "Mira"
+      ],
+      "camera": "close",
+      "caption": "The drawn cloud forms spill into the real air around the sheet.",
+      "dialogue": [
+        {
+          "who": "Mira",
+          "text": "Look—your map is making the sky come closer!"
+        }
+      ]
+    },
+    {
+      "n": 5,
+      "art": "Medium shot: the cartographer steadies the tripod; cloud patterns settle into a near-perfect match on the map while the child reaches out but stops short.",
+      "cast": [
+        "Alden",
+        "Mira"
+      ],
+      "camera": "medium",
+      "caption": "For a moment, sky and paper agree—curves line up exactly.",
+      "dialogue": [
+        {
+          "who": "Alden",
+          "text": "There—now the map catches the clouds’ route."
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "art": "Final wide: the wind-wisp passes through again, then the clouds drift away leaving the map with fresh cloudlike textures; the cartographer smiles to the child as the empty sky clears.",
+      "cast": [
+        "Alden"
+      ],
+      "camera": "wide",
+      "caption": "When the gust fades, his cloud map remains, holding their memory.",
+      "dialogue": []
+    }
+  ]
+}

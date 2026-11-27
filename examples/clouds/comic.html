@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cartography of Clouds</title>
+<style>
+  :root {
+    --paper: #f4efe4;
+    --ink: #1b1a17;
+    --wash: rgba(244, 239, 228, 0.95);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 40px 24px 64px;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+    line-height: 1.35;
+  }
+  header { max-width: 1040px; margin: 0 auto 26px; }
+  h1 {
+    margin: 0 0 6px;
+    font-size: clamp(30px, 5vw, 52px);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+  }
+  .logline { margin: 0; font-size: clamp(15px, 1.7vw, 19px); font-style: italic; opacity: 0.75; }
+  .grid {
+    max-width: 1040px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+  .panel {
+    position: relative;
+    margin: 0;
+    border: 2px solid var(--ink);
+    background: #fff;
+    overflow: hidden;
+    break-inside: avoid;
+  }
+  .panel img { display: block; width: 100%; height: auto; }
+  .number {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 1px 7px 2px;
+  }
+  .caption {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    max-width: 74%;
+    background: var(--wash);
+    border: 1.5px solid var(--ink);
+    padding: 6px 9px;
+    font-size: clamp(12px, 1.25vw, 15px);
+    font-style: italic;
+  }
+  .balloon {
+    position: absolute;
+    bottom: 14px;
+    max-width: 68%;
+    background: #fff;
+    border: 2px solid var(--ink);
+    border-radius: 16px;
+    padding: 7px 12px;
+    font-size: clamp(12px, 1.3vw, 16px);
+  }
+  .balloon.left { left: 12px; }
+  .balloon.right { right: 12px; }
+  .balloon::after {
+    content: "";
+    position: absolute;
+    bottom: -13px;
+    width: 0;
+    height: 0;
+    border: 7px solid transparent;
+    border-top-color: var(--ink);
+  }
+  .balloon.left::after { left: 22px; }
+  .balloon.right::after { right: 22px; }
+  .who { display: block; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.65; }
+  .speak {
+    position: absolute;
+    top: 44px;
+    right: 10px;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    background: var(--wash);
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .speak:hover { background: var(--ink); color: var(--paper); }
+  .speak[data-on] { background: var(--ink); color: var(--paper); }
+  footer {
+    max-width: 1040px;
+    margin: 26px auto 0;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    opacity: 0.55;
+  }
+  @media (max-width: 700px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .grid { gap: 10px; }
+    footer, .speak { display: none; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Cartography of Clouds</h1>
+    <p class="logline">A cartographer charts shifting clouds until one lands exactly like his map—on paper.</p>
+  </header>
+  <main class="grid">
+      <figure class="panel">
+        <img src="panels/1.jpg" alt="On a hilltop lookout, the cartographer stands by a tripod with a blank map sheet as clouds drift overhead; the child points at the sky." loading="lazy">
+        <span class="number">1</span>
+        <figcaption class="caption">The cartographer traces cloud shapes on a blank sheet above the hills.</figcaption>
+        <div class="balloon left"><span class="who">Mira</span>They keep changing! How can you map something that moves?</div>
+        <button class="speak" type="button" data-src="panels/1.mp3" aria-label="Play the sound for panel 1">&#9834;</button>
+      </figure>
+      <figure class="panel">
+        <img src="panels/2.jpg" alt="Close view: the cartographer holds a compass and fine ink pen while the child watches; swirling clouds form a recognizable loop-like outline" loading="lazy">
+        <span class="number">2</span>
+        <figcaption class="caption">He sketches fast, trying to freeze the sky’s patterns in ink.</figcaption>
+        <div class="balloon left"><span class="who">Alden</span>If I map their paths, the clouds will follow my lines.</div>
+        <button class="speak" type="button" data-src="panels/2.mp3" aria-label="Play the sound for panel 2">&#9834;</button>
+      </figure>
+      <figure class="panel">
+        <img src="panels/3.jpg" alt="The hilltop becomes windy; the cartographer leans into gusts, holding the map down with stones as the child grabs his satchel strap; cloud t" loading="lazy">
+        <span class="number">3</span>
+        <figcaption class="caption">A gust whips the paper, and the clouds seem to aim for it.</figcaption>
+        
+        <button class="speak" type="button" data-src="panels/3.mp3" aria-label="Play the sound for panel 3">&#9834;</button>
+      </figure>
+      <figure class="panel">
+        <img src="panels/4.jpg" alt="Close on the map sheet: ink lines lift slightly as cloud wisps pour in like smoke, outlining the same shapes he drew; the child stares, mout" loading="lazy">
+        <span class="number">4</span>
+        <figcaption class="caption">The drawn cloud forms spill into the real air around the sheet.</figcaption>
+        <div class="balloon left"><span class="who">Mira</span>Look—your map is making the sky come closer!</div>
+        <button class="speak" type="button" data-src="panels/4.mp3" aria-label="Play the sound for panel 4">&#9834;</button>
+      </figure>
+      <figure class="panel">
+        <img src="panels/5.jpg" alt="Medium shot: the cartographer steadies the tripod; cloud patterns settle into a near-perfect match on the map while the child reaches out bu" loading="lazy">
+        <span class="number">5</span>
+        <figcaption class="caption">For a moment, sky and paper agree—curves line up exactly.</figcaption>
+        <div class="balloon left"><span class="who">Alden</span>There—now the map catches the clouds’ route.</div>
+        <button class="speak" type="button" data-src="panels/5.mp3" aria-label="Play the sound for panel 5">&#9834;</button>
+      </figure>
+      <figure class="panel">
+        <img src="panels/6.jpg" alt="Final wide: the wind-wisp passes through again, then the clouds drift away leaving the map with fresh cloudlike textures; the cartographer s" loading="lazy">
+        <span class="number">6</span>
+        <figcaption class="caption">When the gust fades, his cloud map remains, holding their memory.</figcaption>
+        
+        <button class="speak" type="button" data-src="panels/6.mp3" aria-label="Play the sound for panel 6">&#9834;</button>
+      </figure>
+  </main>
+  <footer>Art black-forest-labs/flux.2-klein-4b - script openai/gpt-5.4-nano - made with Pollinations</footer>
+  <script>
+    document.querySelectorAll(".speak").forEach(function (button) {
+      var audio = null;
+      button.addEventListener("click", function () {
+        if (!audio) audio = new Audio(button.dataset.src);
+        if (audio.paused) {
+          audio.play();
+          button.dataset.on = "1";
+          audio.onended = function () { delete button.dataset.on; };
+        } else {
+          audio.pause();
+          delete button.dataset.on;
+        }
+      });
+    });
+  </script>
+</body>
+</html>
